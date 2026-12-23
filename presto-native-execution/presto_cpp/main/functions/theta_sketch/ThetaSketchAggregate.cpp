@@ -42,6 +42,18 @@ class ThetaSketchAggregate {
 
   static constexpr bool default_null_behavior_ = false;
 
+  static bool fillEmptyIntermediate(
+      velox::exec::out_type<IntermediateType>& out) {
+    auto updateSketch = datasketches::update_theta_sketch::builder().build();
+    auto thetaUnion = datasketches::theta_union::builder().build();
+    thetaUnion.update(updateSketch);
+    auto emptySketch = thetaUnion.get_result();
+    out.resize(emptySketch.get_serialized_size_bytes());
+    auto serializedBytes = emptySketch.serialize();
+    std::memcpy(out.data(), serializedBytes.data(), out.size());
+    return true;
+  }
+
   static bool toIntermediate(
       velox::exec::out_type<IntermediateType>& out,
       velox::exec::optional_arg_type<T> in) {
