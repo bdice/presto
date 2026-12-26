@@ -69,11 +69,9 @@ struct KllSketchAggregateBase {
 
   static constexpr bool default_null_behavior_ = false;
 
-  // A zero-length serialized sketch is the identity in combine().
   static bool fillEmptyIntermediate(
-      velox::exec::out_type<IntermediateType>& out) {
-    out.resize(0);
-    return true;
+      velox::exec::out_type<IntermediateType>& /*out*/) {
+    return false;
   }
 
   struct AccumulatorType {
